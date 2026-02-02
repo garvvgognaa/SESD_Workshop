@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.2);
+        }
+
+        .card {
+            background: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            color: #000000;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #000000;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #666666;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        button {
+            background: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            background: #333333;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .item-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 10px;
+        }
+
+        .item-detail {
+            margin: 8px 0;
+            color: #333333;
+        }
+
+        .item-detail strong {
+            color: #000000;
+        }
+
+        .item-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #000000;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .btn-edit:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .btn-delete {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .btn-delete:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666666;
+            font-size: 1.1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #000000;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #ffffff;
+            border: 3px solid #000000;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            color: #000000;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+
+        .btn-cancel {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .btn-cancel:hover {
+            background: #f0f0f0;
+        }
+
+        .btn-confirm {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .btn-confirm:hover {
+            background: #333333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📦 Inventory Management System</h1>
+
+        <!-- Add Item Form -->
+        <div class="card">
+            <h2>Add New Item</h2>
+            <form id="addItemForm">
+                <div class="form-group">
+                    <label for="name">Item Name *</label>
+                    <input type="text" id="name" required placeholder="e.g., Laptop">
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity" required min="0" placeholder="e.g., 10">
+                </div>
+                <div class="form-group">
+                    <label for="price">Price ($) *</label>
+                    <input type="number" id="price" required min="0" step="0.01" placeholder="e.g., 999.99">
+                </div>
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <textarea id="description" placeholder="e.g., Dell XPS 15"></textarea>
+                </div>
+                <button type="submit">➕ Add Item</button>
+            </form>
+        </div>
+
+        <!-- Items List -->
+        <div class="card">
+            <h2>Inventory Items</h2>
+            <div id="itemsList" class="items-grid">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal">
+            <h3>✏️ Edit Item</h3>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editName">Item Name</label>
+                    <input type="text" id="editName" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="editQuantity">Quantity *</label>
+                    <input type="number" id="editQuantity" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="editPrice">Price ($) *</label>
+                    <input type="number" id="editPrice" required min="0" step="0.01">
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-confirm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal">
+            <h3>🗑️ Delete Item</h3>
+            <p style="margin-bottom: 20px; color: #333;">Are you sure you want to delete "<span
+                    id="deleteItemName"></span>"? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn-confirm" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/inventory';
+        let currentEditId = null;
+        let currentDeleteId = null;
+
+        // Load all items
+        async function loadItems() {
+            try {
+                const response = await fetch(`${API_BASE}/all`);
+                const items = await response.json();
+                displayItems(items);
+            } catch (error) {
+                console.error('Error loading items:', error);
+                document.getElementById('itemsList').innerHTML = '<div class="empty-state">Error loading items</div>';
+            }
+        }
+
+        // Display items
+        function displayItems(items) {
+            const container = document.getElementById('itemsList');
+
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state">No items yet. Add your first item!</div>';
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="item-card">
+                    <div class="item-name">${escapeHtml(item.name)}</div>
+                    <div class="item-detail"><strong>Quantity:</strong> ${item.quantity}</div>
+                    <div class="item-detail"><strong>Price:</strong> $${item.price.toFixed(2)}</div>
+                    ${item.description ? `<div class="item-detail"><strong>Description:</strong> ${escapeHtml(item.description)}</div>` : ''}
+                    <div class="item-actions">
+                        <button class="btn-edit" onclick='openEditModal(${JSON.stringify(item)})'>Edit</button>
+                        <button class="btn-delete" onclick='openDeleteModal("${item.id}", "${escapeHtml(item.name)}")'>Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Add item
+        document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const itemData = {
+                name: document.getElementById('name').value,
+                quantity: parseFloat(document.getElementById('quantity').value),
+                price: parseFloat(document.getElementById('price').value),
+                description: document.getElementById('description').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(itemData)
+                });
+
+                if (response.ok) {
+                    document.getElementById('addItemForm').reset();
+                    loadItems();
+                }
+            } catch (error) {
+                console.error('Error adding item:', error);
+                alert('Failed to add item');
+            }
+        });
+
+        // Open edit modal
+        function openEditModal(item) {
+            currentEditId = item.id;
+            document.getElementById('editName').value = item.name;
+            document.getElementById('editQuantity').value = item.quantity;
+            document.getElementById('editPrice').value = item.price;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            currentEditId = null;
+            document.getElementById('editModal').classList.remove('active');
+            document.getElementById('editForm').reset();
+        }
+
+        // Handle edit form submission
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const quantity = parseFloat(document.getElementById('editQuantity').value);
+            const price = parseFloat(document.getElementById('editPrice').value);
+
+            try {
+                const response = await fetch(`${API_BASE}/update/${currentEditId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quantity, price })
+                });
+
+                if (response.ok) {
+                    closeEditModal();
+                    loadItems();
+                }
+            } catch (error) {
+                console.error('Error updating item:', error);
+                alert('Failed to update item');
+            }
+        });
+
+        // Open delete modal
+        function openDeleteModal(id, name) {
+            currentDeleteId = id;
+            document.getElementById('deleteItemName').textContent = name;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        // Close delete modal
+        function closeDeleteModal() {
+            currentDeleteId = null;
+            document.getElementById('deleteModal').classList.remove('active');
+        }
+
+        // Confirm delete
+        async function confirmDelete() {
+            try {
+                const response = await fetch(`${API_BASE}/delete/${currentDeleteId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    closeDeleteModal();
+                    loadItems();
+                }
+            } catch (error) {
+                console.error('Error deleting item:', error);
+                alert('Failed to delete item');
+            }
+        }
+
+        // Load items on page load
+        loadItems();
+    </script>
+</body>
+
+</html>
